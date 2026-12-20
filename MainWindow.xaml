@@ -1,0 +1,665 @@
+<Window x:Class="DjGopStudio.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctrl="clr-namespace:DjGopStudio.Controls"
+        Title="DJ GOP Ovidiu Studio Profesional — Nativ Windows v4.2 (WASAPI)"
+        Icon="Assets/app.ico"
+        Width="1440" Height="920" MinWidth="1060" MinHeight="680"
+        WindowStyle="None" AllowsTransparency="False" ResizeMode="CanResize"
+        Background="#070B14" Foreground="#F1F5F9"
+        WindowStartupLocation="CenterScreen"
+        Closing="Window_Closing">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="5" GlassFrameThickness="0" CornerRadius="0"/>
+    </WindowChrome.WindowChrome>
+
+    <Grid>
+        <Grid Margin="5">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition x:Name="RowOrgan" Height="115" MinHeight="0"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- TOP HEADER -->
+            <Border Grid.Row="0" Background="#111627" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="9"
+                    Padding="7,4" Margin="0,0,0,4" MouseLeftButtonDown="TopBar_MouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Background="Transparent" BorderThickness="0" Cursor="Hand" Click="BtnAbout_Click"
+                                ToolTip="Click pentru detalii despre aplicație și contact" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="28" Height="28" CornerRadius="6" BorderBrush="#22D3EE" BorderThickness="1" ClipToBounds="True" Margin="0,0,6,0">
+                                    <Image Source="pack://application:,,,/Assets/logo.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
+                                <TextBlock Text="DJ GOP Ovidiu Studio Profesional" Foreground="#67E8F9" FontWeight="ExtraBold" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <Border Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="5" Padding="6,2" Margin="0,0,6,0">
+                            <TextBlock x:Name="TxtClock" Text="00:00:00" FontFamily="Consolas" FontSize="10" Foreground="#34D399" VerticalAlignment="Center"/>
+                        </Border>
+
+                        <Border Background="#020617" BorderBrush="#334155" BorderThickness="1" CornerRadius="5" Padding="5,2" Margin="0,0,5,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="🔈 Canale:" Foreground="#6EE7B7" FontSize="9" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <ComboBox x:Name="CmbChannels" Width="130" FontSize="9" SelectionChanged="CmbChannels_SelectionChanged"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#020617" BorderBrush="#334155" BorderThickness="1" CornerRadius="5" Padding="5,2" Margin="0,0,5,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="🔊 Master (EQ):" Foreground="#FCD34D" FontSize="9" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <ComboBox x:Name="CmbMasterDevice" Width="200" FontSize="9" SelectionChanged="CmbMasterDevice_SelectionChanged"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Button Content="🔄 Plăci" Style="{StaticResource PillBtn}" Foreground="#67E8F9" FontSize="9" Click="BtnRefreshDevices_Click" Margin="0,0,4,0"/>
+                        <Button x:Name="BtnAutoTitle" Content="🎵 Auto-Titlu: ON" Style="{StaticResource PillBtn}" Foreground="#34D399" FontSize="9" Click="BtnAutoTitle_Click" Margin="0,0,4,0"/>
+
+                        <Border Background="#020617" BorderBrush="#334155" BorderThickness="1" CornerRadius="5" Padding="4,1" Margin="0,0,4,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="⏲️ Sleep:" Foreground="#C084FC" FontSize="8" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                                <ComboBox x:Name="CmbSleep" Width="64" FontSize="8" SelectionChanged="CmbSleep_SelectionChanged">
+                                    <ComboBoxItem Content="OFF" Tag="0"/>
+                                    <ComboBoxItem Content="15 min" Tag="15"/>
+                                    <ComboBoxItem Content="30 min" Tag="30"/>
+                                    <ComboBoxItem Content="45 min" Tag="45"/>
+                                    <ComboBoxItem Content="60 min" Tag="60"/>
+                                    <ComboBoxItem Content="90 min" Tag="90"/>
+                                </ComboBox>
+                                <TextBlock x:Name="TxtSleepBadge" Text="" FontFamily="Consolas" FontSize="8" Foreground="#FDE68A" VerticalAlignment="Center" Margin="3,0,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Button Content="↺ Aranjament" Style="{StaticResource PillBtn}" Foreground="#FDE68A" FontSize="8" Click="BtnResetLayout_Click" ToolTip="Resetează ordinea, coloanele și dimensiunile"/>
+                    </WrapPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Content="⛶ Full" Style="{StaticResource PillBtn}" Foreground="#22D3EE" Click="BtnFullscreen_Click" Margin="0,0,3,0"/>
+                        <Button Content="—" Style="{StaticResource PillBtn}" Width="28" Click="BtnMinimize_Click" Margin="0,0,3,0"/>
+                        <Button Content="▢" Style="{StaticResource PillBtn}" Width="28" Foreground="#67E8F9" Click="BtnMaximize_Click" Margin="0,0,3,0"/>
+                        <Button Content="✕" Style="{StaticResource PillBtn}" Width="28" Foreground="#FDA4AF" BorderBrush="#FB7185" Click="BtnClose_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- BIG LIGHT ORGAN (FILLS 100% OF ROW HEIGHT) -->
+            <ContentControl x:Name="SlotOrgan" Grid.Row="1" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Border x:Name="OrganPanel" Background="#111627" BorderBrush="#22D3EE" BorderThickness="1" CornerRadius="9" Padding="6,4" VerticalAlignment="Stretch" HorizontalAlignment="Stretch">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,3">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="BASS " Foreground="#94A3B8" FontFamily="Consolas" FontSize="9"/>
+                                <TextBlock x:Name="TxtBass" Text="0%" Foreground="#FB7185" FontFamily="Consolas" FontSize="9" FontWeight="Bold" Margin="0,0,10,0"/>
+                                <TextBlock Text="MID " Foreground="#94A3B8" FontFamily="Consolas" FontSize="9"/>
+                                <TextBlock x:Name="TxtMid" Text="0%" Foreground="#34D399" FontFamily="Consolas" FontSize="9" FontWeight="Bold" Margin="0,0,10,0"/>
+                                <TextBlock Text="HIGH " Foreground="#94A3B8" FontFamily="Consolas" FontSize="9"/>
+                                <TextBlock x:Name="TxtHigh" Text="0%" Foreground="#22D3EE" FontFamily="Consolas" FontSize="9" FontWeight="Bold"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <ComboBox x:Name="CmbOrganMode" Width="320" FontSize="9" SelectionChanged="CmbOrganMode_SelectionChanged" Margin="0,0,4,0"/>
+                                <Button Content="⧉" Style="{StaticResource PillBtn}" Padding="4,1" FontSize="9" Foreground="#67E8F9" Click="BtnDetach_Click" Tag="Organ" ToolTip="Detașează Orga" Margin="0,0,2,0"/>
+                                <Button Content="▲" Style="{StaticResource PillBtn}" Padding="4,1" FontSize="9" Click="BtnToggleOrgan_Click"/>
+                            </StackPanel>
+                        </Grid>
+                        <ctrl:LightOrganControl x:Name="MainLightOrgan" Grid.Row="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                    </Grid>
+                </Border>
+            </ContentControl>
+
+            <GridSplitter x:Name="SplitterOrgan" Grid.Row="2" Style="{StaticResource DarkSplitterH}" Margin="0,1"/>
+
+            <!-- MAIN WORKSPACE (REORDERABLE & SWAPPABLE LEFT <-> RIGHT) -->
+            <Grid Grid.Row="3">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="ColLeft" Width="460" MinWidth="320"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*" MinWidth="400"/>
+                </Grid.ColumnDefinitions>
+
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="LeftStack"/>
+                </ScrollViewer>
+
+                <GridSplitter Grid.Column="1" Style="{StaticResource DarkSplitterV}" Margin="1,0"/>
+
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,0,4">
+                        <Button x:Name="BtnTogOrgan" Content="🌈 Orgă: ON" Style="{StaticResource PillBtn}" Foreground="#22D3EE" Margin="0,0,2,0" Click="BtnToggleOrgan_Click"/>
+                        <Button x:Name="BtnTogMic" Content="🎙️ Mic / Line: ON" Style="{StaticResource PillBtn}" Foreground="#FB7185" Margin="0,0,2,0" Click="BtnToggleMic_Click"/>
+                        <Button x:Name="BtnTogPads" Content="📻 Pad-uri: ON" Style="{StaticResource PillBtn}" Foreground="#C084FC" Margin="0,0,2,0" Click="BtnTogglePads_Click"/>
+                        <Button x:Name="BtnTogEq" Content="🎚️ EQ: ON" Style="{StaticResource PillBtn}" Foreground="#38BDF8" Click="BtnToggleEq_Click"/>
+                    </UniformGrid>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="RightStack"/>
+                    </ScrollViewer>
+                </Grid>
+            </Grid>
+
+            <!-- STATUS BAR -->
+            <Border Grid.Row="4" Background="#0F172A" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="5" Padding="8,2" Margin="0,4,0,0">
+                <TextBlock x:Name="TxtStatus" Text="Pregătit — DJ GOP Ovidiu Studio Profesional v4.2 (100% Nativ Windows / WASAPI)" FontSize="9" Foreground="#94A3B8"/>
+            </Border>
+        </Grid>
+
+        <!-- HIDDEN MODULE STAGING AREA (MOVED INTO LeftStack / RightStack BY CODE) -->
+        <Grid x:Name="ModuleStaging" Visibility="Collapsed">
+            <!-- PLAYER 1 -->
+            <ContentControl x:Name="SlotP1" Margin="0,0,0,4" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Border x:Name="CardP1" Background="#111627" BorderBrush="#1E293B" BorderThickness="1.5" CornerRadius="9" Padding="7">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,3">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="#164E63" BorderBrush="#22D3EE" BorderThickness="1" CornerRadius="4" Padding="5,1">
+                                    <TextBlock Text="P1" FontWeight="ExtraBold" FontSize="10" Foreground="#CFFAFE"/>
+                                </Border>
+                                <Border Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="4,1" Margin="4,0,0,0">
+                                    <TextBlock x:Name="TxtP1Bpm" Text="-- BPM" FontFamily="Consolas" FontSize="9" FontWeight="Bold" Foreground="#A5F3FC"/>
+                                </Border>
+                                <ProgressBar x:Name="VuP1" Width="46" Height="8" Minimum="0" Maximum="100" Foreground="#22D3EE" Background="#020617" BorderBrush="#334155" Margin="4,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="BtnP1Rnd" Content="🔀" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Click="BtnP1Rnd_Click" Margin="1,0"/>
+                                <Button x:Name="BtnP1Rep" Content="🔁" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Click="BtnP1Rep_Click" Margin="1,0"/>
+                                <Button x:Name="BtnP1Rep1" Content="🔂" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Click="BtnP1Rep1_Click" Margin="1,0"/>
+                                <Button x:Name="BtnP1StopAfter" Content="⏹1" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Click="BtnP1StopAfter_Click" Margin="1,0"/>
+                                <Button x:Name="BtnTarget1" Content="🎯1" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Click="BtnTarget1_Click" Margin="1,0,3,0"/>
+                                <Button Content="↑" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#67E8F9" Click="BtnMoveUp_Click" Tag="P1" ToolTip="Mută mai sus" Margin="1,0"/><Button Content="↓" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#67E8F9" Click="BtnMoveDown_Click" Tag="P1" ToolTip="Mută mai jos" Margin="1,0"/><Button Content="⇄" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#67E8F9" Click="BtnSwapCol_Click" Tag="P1" ToolTip="Mută pe partea opusă (Stânga/Dreapta)" Margin="1,0"/><Button Content="⧉" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#67E8F9" Click="BtnDetach_Click" Tag="P1" ToolTip="Detașează în fereastră separată" Margin="1,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Border Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="5" Padding="6,3" Margin="0,0,0,3">
+                            <TextBlock x:Name="TxtP1Title" Text="Nicio piesă încărcată în Player 1" FontSize="10" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        </Border>
+                        <Grid Margin="0,0,0,3">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TxtP1Cur" Text="00:00" FontFamily="Consolas" FontSize="9" Foreground="#67E8F9" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <Slider x:Name="SldP1Seek" Grid.Column="1" Minimum="0" Maximum="1000" PreviewMouseLeftButtonUp="SldP1Seek_MouseUp"/>
+                            <TextBlock x:Name="TxtP1Rem" Grid.Column="2" Text="-00:00" FontFamily="Consolas" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                            <Button Content="⏮" Style="{StaticResource PillBtn}" Padding="5,2" Click="BtnP1Prev_Click" Margin="0,0,2,0"/>
+                            <Button x:Name="BtnP1Play" Content="▶ Play" Style="{StaticResource PillBtn}" Padding="8,2" Foreground="#22D3EE" BorderBrush="#22D3EE" Click="BtnP1Play_Click" Margin="0,0,2,0"/>
+                            <Button Content="📉Fade" Style="{StaticResource PillBtn}" Padding="4,2" FontSize="8" Foreground="#FDA4AF" Click="BtnP1Fade_Click" Margin="0,0,2,0"/>
+                            <Button Content="⏹" Style="{StaticResource PillBtn}" Padding="5,2" Click="BtnP1Stop_Click" Margin="0,0,2,0"/>
+                            <Button Content="⏭" Style="{StaticResource PillBtn}" Padding="5,2" Click="BtnP1Next_Click" Margin="0,0,6,0"/>
+                            <Slider x:Name="SldP1Vol" Minimum="0" Maximum="100" Value="100" Width="90" VerticalAlignment="Center" ValueChanged="SldP1Vol_ValueChanged"/>
+                            <TextBlock x:Name="TxtP1Vol" Text="100%" FontFamily="Consolas" FontSize="8" Foreground="#67E8F9" Width="28" TextAlignment="Right" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Grid Margin="0,0,0,2">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="CUE:" Foreground="#94A3B8" FontSize="8" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                            <UniformGrid Grid.Column="1" Columns="4">
+                                <Button x:Name="BtnP1Cue0" Content="C1 --:--" Style="{StaticResource PillBtn}" FontSize="8" Padding="2,1" Margin="1,0" Click="BtnHotCue_Click" MouseRightButtonUp="BtnHotCue_RightClick" Tag="1:0"/>
+                                <Button x:Name="BtnP1Cue1" Content="C2 --:--" Style="{StaticResource PillBtn}" FontSize="8" Padding="2,1" Margin="1,0" Click="BtnHotCue_Click" MouseRightButtonUp="BtnHotCue_RightClick" Tag="1:1"/>
+                                <Button x:Name="BtnP1Cue2" Content="C3 --:--" Style="{StaticResource PillBtn}" FontSize="8" Padding="2,1" Margin="1,0" Click="BtnHotCue_Click" MouseRightButtonUp="BtnHotCue_RightClick" Tag="1:2"/>
+                                <Button x:Name="BtnP1Cue3" Content="C4 --:--" Style="{StaticResource PillBtn}" FontSize="8" Padding="2,1" Margin="1,0" Click="BtnHotCue_Click" MouseRightButtonUp="BtnHotCue_RightClick" Tag="1:3"/>
+                            </UniformGrid>
+                            <Button Grid.Column="2" Content="✕" Style="{StaticResource PillBtn}" FontSize="7" Padding="3,1" Foreground="#FDA4AF" Click="BtnClearCues_Click" Tag="1" Margin="2,0,0,0"/>
+                        </Grid>
+                        <WrapPanel Orientation="Horizontal" Margin="0,0,0,2" VerticalAlignment="Center">
+                            <TextBlock Text="LOOP:" Foreground="#94A3B8" FontSize="8" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                            <Button Content="1/2B" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Margin="1,0" Click="BtnLoopBeat_Click" Tag="1:0.5"/>
+                            <Button Content="1B" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Margin="1,0" Click="BtnLoopBeat_Click" Tag="1:1"/>
+                            <Button Content="2B" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Margin="1,0" Click="BtnLoopBeat_Click" Tag="1:2"/>
+                            <Button Content="4B" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Margin="1,0" Click="BtnLoopBeat_Click" Tag="1:4"/>
+                            <Button x:Name="BtnP1LoopIn" Content="IN" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Foreground="#6EE7B7" Margin="3,0,1,0" Click="BtnLoopIn_Click" Tag="1"/>
+                            <Button x:Name="BtnP1LoopOut" Content="OUT" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Foreground="#FDE68A" Margin="1,0" Click="BtnLoopOut_Click" Tag="1"/>
+                            <Button x:Name="BtnP1LoopExit" Content="EXIT" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Foreground="#FDA4AF" Margin="1,0" Click="BtnLoopExit_Click" Tag="1"/>
+                        </WrapPanel>
+                        <Grid Margin="0,0,0,3">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="38"/></Grid.ColumnDefinitions>
+                            <Button Content="Pitch" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,1" Click="BtnPitchReset_Click" Tag="1" Margin="0,0,4,0"/>
+                            <Slider x:Name="SldP1Pitch" Grid.Column="1" Minimum="-16" Maximum="16" Value="0" VerticalAlignment="Center" ValueChanged="SldP1Pitch_ValueChanged"/>
+                            <TextBlock x:Name="TxtP1Pitch" Grid.Column="2" Text="0.0%" FontFamily="Consolas" FontSize="8" Foreground="#A5F3FC" TextAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="🔊 Placă P1:" Foreground="#67E8F9" FontSize="9" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <ComboBox x:Name="CmbP1Device" Grid.Column="1" FontSize="9" SelectionChanged="CmbP1Device_SelectionChanged"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </ContentControl>
+
+            <!-- PLAYER 2 -->
+            <ContentControl x:Name="SlotP2" Margin="0,0,0,4" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Border x:Name="CardP2" Background="#111627" BorderBrush="#1E293B" BorderThickness="1.5" CornerRadius="9" Padding="7">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,3">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="#7C2D12" BorderBrush="#FB923C" BorderThickness="1" CornerRadius="4" Padding="5,1">
+                                    <TextBlock Text="P2" FontWeight="ExtraBold" FontSize="10" Foreground="#FFEDD5"/>
+                                </Border>
+                                <Border Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" Padding="4,1" Margin="4,0,0,0">
+                                    <TextBlock x:Name="TxtP2Bpm" Text="-- BPM" FontFamily="Consolas" FontSize="9" FontWeight="Bold" Foreground="#FED7AA"/>
+                                </Border>
+                                <ProgressBar x:Name="VuP2" Width="46" Height="8" Minimum="0" Maximum="100" Foreground="#FB923C" Background="#020617" BorderBrush="#334155" Margin="4,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="BtnP2Rnd" Content="🔀" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Click="BtnP2Rnd_Click" Margin="1,0"/>
+                                <Button x:Name="BtnP2Rep" Content="🔁" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Click="BtnP2Rep_Click" Margin="1,0"/>
+                                <Button x:Name="BtnP2Rep1" Content="🔂" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Click="BtnP2Rep1_Click" Margin="1,0"/>
+                                <Button x:Name="BtnP2StopAfter" Content="⏹1" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Click="BtnP2StopAfter_Click" Margin="1,0"/>
+                                <Button x:Name="BtnTarget2" Content="🎯2" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Click="BtnTarget2_Click" Margin="1,0,3,0"/>
+                                <Button Content="↑" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FDBA74" Click="BtnMoveUp_Click" Tag="P2" ToolTip="Mută mai sus" Margin="1,0"/><Button Content="↓" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FDBA74" Click="BtnMoveDown_Click" Tag="P2" ToolTip="Mută mai jos" Margin="1,0"/><Button Content="⇄" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FDBA74" Click="BtnSwapCol_Click" Tag="P2" ToolTip="Mută pe partea opusă (Stânga/Dreapta)" Margin="1,0"/><Button Content="⧉" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FDBA74" Click="BtnDetach_Click" Tag="P2" ToolTip="Detașează în fereastră separată" Margin="1,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Border Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="5" Padding="6,3" Margin="0,0,0,3">
+                            <TextBlock x:Name="TxtP2Title" Text="Nicio piesă încărcată în Player 2" FontSize="10" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        </Border>
+                        <Grid Margin="0,0,0,3">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TxtP2Cur" Text="00:00" FontFamily="Consolas" FontSize="9" Foreground="#FDBA74" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <Slider x:Name="SldP2Seek" Grid.Column="1" Minimum="0" Maximum="1000" PreviewMouseLeftButtonUp="SldP2Seek_MouseUp"/>
+                            <TextBlock x:Name="TxtP2Rem" Grid.Column="2" Text="-00:00" FontFamily="Consolas" FontSize="9" Foreground="#94A3B8" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
+                            <Button Content="⏮" Style="{StaticResource PillBtn}" Padding="5,2" Click="BtnP2Prev_Click" Margin="0,0,2,0"/>
+                            <Button x:Name="BtnP2Play" Content="▶ Play" Style="{StaticResource PillBtn}" Padding="8,2" Foreground="#FB923C" BorderBrush="#FB923C" Click="BtnP2Play_Click" Margin="0,0,2,0"/>
+                            <Button Content="📉Fade" Style="{StaticResource PillBtn}" Padding="4,2" FontSize="8" Foreground="#FDA4AF" Click="BtnP2Fade_Click" Margin="0,0,2,0"/>
+                            <Button Content="⏹" Style="{StaticResource PillBtn}" Padding="5,2" Click="BtnP2Stop_Click" Margin="0,0,2,0"/>
+                            <Button Content="⏭" Style="{StaticResource PillBtn}" Padding="5,2" Click="BtnP2Next_Click" Margin="0,0,6,0"/>
+                            <Slider x:Name="SldP2Vol" Minimum="0" Maximum="100" Value="100" Width="90" VerticalAlignment="Center" ValueChanged="SldP2Vol_ValueChanged"/>
+                            <TextBlock x:Name="TxtP2Vol" Text="100%" FontFamily="Consolas" FontSize="8" Foreground="#FDBA74" Width="28" TextAlignment="Right" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <Grid Margin="0,0,0,2">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="CUE:" Foreground="#94A3B8" FontSize="8" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                            <UniformGrid Grid.Column="1" Columns="4">
+                                <Button x:Name="BtnP2Cue0" Content="C1 --:--" Style="{StaticResource PillBtn}" FontSize="8" Padding="2,1" Margin="1,0" Click="BtnHotCue_Click" MouseRightButtonUp="BtnHotCue_RightClick" Tag="2:0"/>
+                                <Button x:Name="BtnP2Cue1" Content="C2 --:--" Style="{StaticResource PillBtn}" FontSize="8" Padding="2,1" Margin="1,0" Click="BtnHotCue_Click" MouseRightButtonUp="BtnHotCue_RightClick" Tag="2:1"/>
+                                <Button x:Name="BtnP2Cue2" Content="C3 --:--" Style="{StaticResource PillBtn}" FontSize="8" Padding="2,1" Margin="1,0" Click="BtnHotCue_Click" MouseRightButtonUp="BtnHotCue_RightClick" Tag="2:2"/>
+                                <Button x:Name="BtnP2Cue3" Content="C4 --:--" Style="{StaticResource PillBtn}" FontSize="8" Padding="2,1" Margin="1,0" Click="BtnHotCue_Click" MouseRightButtonUp="BtnHotCue_RightClick" Tag="2:3"/>
+                            </UniformGrid>
+                            <Button Grid.Column="2" Content="✕" Style="{StaticResource PillBtn}" FontSize="7" Padding="3,1" Foreground="#FDA4AF" Click="BtnClearCues_Click" Tag="2" Margin="2,0,0,0"/>
+                        </Grid>
+                        <WrapPanel Orientation="Horizontal" Margin="0,0,0,2" VerticalAlignment="Center">
+                            <TextBlock Text="LOOP:" Foreground="#94A3B8" FontSize="8" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                            <Button Content="1/2B" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Margin="1,0" Click="BtnLoopBeat_Click" Tag="2:0.5"/>
+                            <Button Content="1B" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Margin="1,0" Click="BtnLoopBeat_Click" Tag="2:1"/>
+                            <Button Content="2B" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Margin="1,0" Click="BtnLoopBeat_Click" Tag="2:2"/>
+                            <Button Content="4B" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Margin="1,0" Click="BtnLoopBeat_Click" Tag="2:4"/>
+                            <Button x:Name="BtnP2LoopIn" Content="IN" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Foreground="#6EE7B7" Margin="3,0,1,0" Click="BtnLoopIn_Click" Tag="2"/>
+                            <Button x:Name="BtnP2LoopOut" Content="OUT" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Foreground="#FDE68A" Margin="1,0" Click="BtnLoopOut_Click" Tag="2"/>
+                            <Button x:Name="BtnP2LoopExit" Content="EXIT" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Foreground="#FDA4AF" Margin="1,0" Click="BtnLoopExit_Click" Tag="2"/>
+                        </WrapPanel>
+                        <Grid Margin="0,0,0,3">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="38"/></Grid.ColumnDefinitions>
+                            <Button Content="Pitch" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,1" Click="BtnPitchReset_Click" Tag="2" Margin="0,0,4,0"/>
+                            <Slider x:Name="SldP2Pitch" Grid.Column="1" Minimum="-16" Maximum="16" Value="0" VerticalAlignment="Center" ValueChanged="SldP2Pitch_ValueChanged"/>
+                            <TextBlock x:Name="TxtP2Pitch" Grid.Column="2" Text="0.0%" FontFamily="Consolas" FontSize="8" Foreground="#FED7AA" TextAlignment="Right" VerticalAlignment="Center"/>
+                        </Grid>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="🔊 Placă P2:" Foreground="#FDBA74" FontSize="9" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <ComboBox x:Name="CmbP2Device" Grid.Column="1" FontSize="9" SelectionChanged="CmbP2Device_SelectionChanged"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </ContentControl>
+
+            <!-- EQUALIZER 10 BENZI + INDEPENDENT ORGAN MODE -->
+            <ContentControl x:Name="SlotEq" Margin="0,0,0,4" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Border x:Name="EqPanel" Background="#111627" BorderBrush="#22D3EE" BorderThickness="1" CornerRadius="9" Padding="7">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,3">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnEqPower" Content="⏻ EQ: ON" Style="{StaticResource PillBtn}" FontSize="8" Click="BtnEqPower_Click" Margin="0,0,2,0"/>
+                                <Button Content="0 dB" Style="{StaticResource PillBtn}" FontSize="8" Click="BtnEqFlat_Click" Margin="0,0,2,0"/>
+                                <Button Content="💾 Piesă" Style="{StaticResource PillBtn}" FontSize="8" Foreground="#34D399" Click="BtnEqSaveSong_Click"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <TextBlock x:Name="TxtEqSong" Text="Master EQ" Foreground="#64748B" FontSize="8" VerticalAlignment="Center" Margin="0,0,3,0" MaxWidth="95" TextTrimming="CharacterEllipsis"/>
+                                <Button Content="↑" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#67E8F9" Click="BtnMoveUp_Click" Tag="Eq" ToolTip="Mută mai sus" Margin="1,0"/><Button Content="↓" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#67E8F9" Click="BtnMoveDown_Click" Tag="Eq" ToolTip="Mută mai jos" Margin="1,0"/><Button Content="⇄" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#67E8F9" Click="BtnSwapCol_Click" Tag="Eq" ToolTip="Mută pe partea opusă (Stânga/Dreapta)" Margin="1,0"/><Button Content="⧉" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#67E8F9" Click="BtnDetach_Click" Tag="Eq" ToolTip="Detașează în fereastră separată" Margin="1,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,0,0,3">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="🌈 Mod EQ:" Foreground="#67E8F9" FontSize="8" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <ComboBox x:Name="CmbEqOrganMode" Grid.Column="1" FontSize="8" SelectionChanged="CmbEqOrganMode_SelectionChanged"/>
+                        </Grid>
+                        <UniformGrid x:Name="EqPresetsGrid" Columns="5" Margin="0,0,0,3"/>
+                        <UniformGrid x:Name="EqGrid" Columns="10" Height="112"/>
+                    </StackPanel>
+                </Border>
+            </ContentControl>
+
+            <!-- AUTO-MIX & CROSSFADER -->
+            <ContentControl x:Name="SlotAutoMix" Margin="0,0,0,4" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Border x:Name="AutoMixPanel" Background="#111627" BorderBrush="#C084FC" BorderThickness="1.5" CornerRadius="9" Padding="7">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,2">
+                            <TextBlock x:Name="TxtXfLeft" Text="P1 100%" Foreground="#67E8F9" FontFamily="Consolas" FontWeight="Bold" FontSize="9" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button x:Name="BtnXfToggle" Content="Crossfader: ON" Style="{StaticResource PillBtn}" FontSize="8" Padding="5,1" Foreground="#34D399" Click="BtnXfToggle_Click" Margin="0,0,3,0"/>
+                                <Button Content="50%" Style="{StaticResource PillBtn}" FontSize="8" Padding="5,1" Click="BtnXfCenter_Click"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <TextBlock x:Name="TxtXfRight" Text="100% P2" Foreground="#FDBA74" FontFamily="Consolas" FontWeight="Bold" FontSize="9" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                                <Button Content="↑" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#C084FC" Click="BtnMoveUp_Click" Tag="AutoMix" ToolTip="Mută mai sus" Margin="1,0"/><Button Content="↓" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#C084FC" Click="BtnMoveDown_Click" Tag="AutoMix" ToolTip="Mută mai jos" Margin="1,0"/><Button Content="⇄" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#C084FC" Click="BtnSwapCol_Click" Tag="AutoMix" ToolTip="Mută pe partea opusă (Stânga/Dreapta)" Margin="1,0"/><Button Content="⧉" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#C084FC" Click="BtnDetach_Click" Tag="AutoMix" ToolTip="Detașează în fereastră separată" Margin="1,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <Slider x:Name="SldCrossfader" Minimum="0" Maximum="100" Value="50" ValueChanged="SldCrossfader_ValueChanged" Margin="0,0,0,3"/>
+                        <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Auto-Mix:" Foreground="#94A3B8" FontSize="8" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                            <ComboBox x:Name="CmbAutoMix" Width="76" FontSize="8" SelectionChanged="CmbAutoMix_SelectionChanged" Margin="0,0,3,2">
+                                <ComboBoxItem Content="Oprit" Tag="0"/>
+                                <ComboBoxItem Content="5s Fade" Tag="5"/>
+                                <ComboBoxItem Content="10s Fade" Tag="10"/>
+                                <ComboBoxItem Content="15s Fade" Tag="15"/>
+                                <ComboBoxItem Content="20s Fade" Tag="20"/>
+                                <ComboBoxItem Content="25s Fade" Tag="25"/>
+                                <ComboBoxItem Content="30s Fade" Tag="30"/>
+                            </ComboBox>
+                            <ComboBox x:Name="CmbXfCurve" Width="80" FontSize="8" SelectionChanged="CmbXfCurve_SelectionChanged" Margin="0,0,3,2">
+                                <ComboBoxItem Content="Equal-Power" Tag="equal_power"/>
+                                <ComboBoxItem Content="Liniară" Tag="linear"/>
+                            </ComboBox>
+                            <Button x:Name="BtnMixBpm" Content="🥁 Mix BPM: ON" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,1" Click="BtnMixBpm_Click" Margin="0,0,3,2"/>
+                            <Button Content="⚡ Sync BPM" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,1" Foreground="#FDE68A" Click="BtnSyncBpm_Click" Margin="0,0,3,2"/>
+                            <ComboBox x:Name="CmbFadeIn" Width="54" FontSize="8" SelectionChanged="CmbFadeIn_SelectionChanged" Margin="0,0,2,2">
+                                <ComboBoxItem Content="In:0s" Tag="0"/><ComboBoxItem Content="In:1s" Tag="1"/><ComboBoxItem Content="In:2s" Tag="2"/><ComboBoxItem Content="In:4s" Tag="4"/>
+                            </ComboBox>
+                            <ComboBox x:Name="CmbFadeOut" Width="60" FontSize="8" SelectionChanged="CmbFadeOut_SelectionChanged" Margin="0,0,3,2">
+                                <ComboBoxItem Content="Out:1.5s" Tag="1.5"/><ComboBoxItem Content="Out:3s" Tag="3"/><ComboBoxItem Content="Out:5s" Tag="5"/><ComboBoxItem Content="Out:8s" Tag="8"/>
+                            </ComboBox>
+                            <Button x:Name="BtnCancelMix" Content="✕ Anulează" Style="{StaticResource PillBtn}" Foreground="#FDA4AF" FontSize="8" Padding="4,1" Visibility="Collapsed" Click="BtnCancelMix_Click" Margin="0,0,3,2"/>
+                            <TextBlock x:Name="TxtXfInfo" Text="Auto-Mix (10s)" FontSize="8" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </ContentControl>
+
+            <!-- P3 JINGLES + ATTACHED PLAYLIST -->
+            <ContentControl x:Name="SlotP3" Margin="0,0,0,4" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Border x:Name="P3Panel" Background="#111627" BorderBrush="#FBBF24" BorderThickness="1.5" CornerRadius="9" Padding="7">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,3">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Background="#78350F" BorderBrush="#FBBF24" BorderThickness="1" CornerRadius="4" Padding="5,1">
+                                    <TextBlock Text="P3 JINGLES" FontWeight="ExtraBold" FontSize="9" Foreground="#FEF3C7"/>
+                                </Border>
+                                <TextBlock x:Name="TxtP3Count" Text="(0)" Foreground="#94A3B8" FontSize="9" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="⚡" Style="{StaticResource PillBtn}" Foreground="#FBBF24" FontSize="8" Padding="4,0" Click="BtnP3Play_Click" ToolTip="Redă acum" Margin="1,0"/>
+                                <Button Content="⏹" Style="{StaticResource PillBtn}" FontSize="8" Padding="3,0" Click="BtnP3Stop_Click" Margin="1,0"/>
+                                <Button Content="+Fiș" Style="{StaticResource PillBtn}" Foreground="#67E8F9" FontSize="8" Padding="3,0" Click="BtnP3Add_Click" Margin="1,0"/>
+                                <Button Content="+Dos" Style="{StaticResource PillBtn}" Foreground="#E9D5FF" FontSize="8" Padding="3,0" Click="BtnP3AddFolder_Click" Margin="1,0"/>
+                                <Button Content="💾" Style="{StaticResource PillBtn}" Foreground="#34D399" FontSize="8" Padding="3,0" Click="BtnP3Save_Click" ToolTip="Salvează lista de jingle-uri" Margin="1,0"/>
+                                <Button Content="🗑️" Style="{StaticResource PillBtn}" Foreground="#FDA4AF" FontSize="8" Padding="3,0" Click="BtnP3Clear_Click" Margin="1,0,3,0"/>
+                                <Button Content="↑" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FBBF24" Click="BtnMoveUp_Click" Tag="P3" ToolTip="Mută mai sus" Margin="1,0"/><Button Content="↓" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FBBF24" Click="BtnMoveDown_Click" Tag="P3" ToolTip="Mută mai jos" Margin="1,0"/><Button Content="⇄" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FBBF24" Click="BtnSwapCol_Click" Tag="P3" ToolTip="Mută pe partea opusă (Stânga/Dreapta)" Margin="1,0"/><Button Content="⧉" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FBBF24" Click="BtnDetach_Click" Tag="P3" ToolTip="Detașează în fereastră separată" Margin="1,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock x:Name="TxtP3Title" Text="Pregătit" FontSize="9" Foreground="#FDE68A" Margin="0,0,0,3" TextTrimming="CharacterEllipsis"/>
+                        <Grid Margin="0,0,0,3">
+                            <StackPanel Orientation="Horizontal">
+                                <Button x:Name="BtnP3Auto" Content="⏱ Auto: ON" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,1" Click="BtnP3Auto_Click" Margin="0,0,3,0"/>
+                                <TextBox x:Name="TxtP3Interval" Text="5" Width="30" FontSize="9" TextAlignment="Center" Padding="2,1" TextChanged="TxtP3Interval_TextChanged"/>
+                                <TextBlock Text="min" Foreground="#94A3B8" FontSize="8" VerticalAlignment="Center" Margin="2,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Border Background="#020617" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="4,1" Margin="0,0,3,0">
+                                    <TextBlock x:Name="TxtP3Countdown" Text="05:00" FontFamily="Consolas" FontSize="9" Foreground="#FBBF24" FontWeight="Bold"/>
+                                </Border>
+                                <Button x:Name="BtnP3Order" Content="🔁Ord" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,1" Click="BtnP3Order_Click" Margin="0,0,2,0"/>
+                                <Button x:Name="BtnP3Duck" Content="🦆 Duck" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,1" Foreground="#22D3EE" Click="BtnP3Duck_Click" Margin="0,0,2,0"/>
+                                <Button x:Name="BtnP3ToggleList" Content="▲ Listă" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,1" Foreground="#FDE68A" Click="BtnP3ToggleList_Click"/>
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,0,0,3">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="85"/><ColumnDefinition Width="30"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Vol:" Foreground="#94A3B8" FontSize="8" VerticalAlignment="Center" Margin="0,0,3,0"/>
+                            <Slider x:Name="SldP3Vol" Grid.Column="1" Minimum="0" Maximum="100" Value="100" VerticalAlignment="Center" ValueChanged="SldP3Vol_ValueChanged"/>
+                            <TextBlock x:Name="TxtP3Vol" Grid.Column="2" Text="100%" FontFamily="Consolas" FontSize="8" Foreground="#FBBF24" VerticalAlignment="Center"/>
+                            <ComboBox x:Name="CmbP3Device" Grid.Column="3" FontSize="9" SelectionChanged="CmbP3Device_SelectionChanged"/>
+                        </Grid>
+
+                        <!-- ATTACHED COLLAPSIBLE & RESIZABLE JINGLES PLAYLIST -->
+                        <StackPanel x:Name="P3ListWrap">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,2" HorizontalAlignment="Right">
+                                <Button Content="🖼️ Fundal P3" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Foreground="#C084FC" Click="BtnP3Bg_Click" MouseRightButtonUp="BtnP3Bg_RightClick" ToolTip="Click stânga: alege poză / GIF pentru lista P3 | Click dreapta: șterge fundalul" Margin="0,0,2,0"/>
+                                <Button x:Name="BtnP3BgFit" Content="⤢ Umple" Style="{StaticResource PillBtn}" FontSize="7" Padding="4,1" Foreground="#67E8F9" Click="BtnP3BgFit_Click" ToolTip="Umple tot chenarul / Poză întreagă" Margin="0,0,3,0"/>
+                                <Slider x:Name="SldP3BgOp" Minimum="0" Maximum="100" Value="20" Width="42" VerticalAlignment="Center" ValueChanged="SldP3BgOp_ValueChanged" ToolTip="Transparență fundal P3"/>
+                                <TextBlock x:Name="TxtP3BgOp" Text="20%" FontFamily="Consolas" FontSize="7" Foreground="#CBD5E1" Width="22" TextAlignment="Right" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <Border Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="4" ClipToBounds="True">
+                                <Grid>
+                                    <ctrl:PlaylistBackgroundControl x:Name="P3BgImage" StretchMode="UniformToFill" BgOpacity="0.20"/>
+                                    <ListBox x:Name="LstP3Jingles" Height="140" Background="Transparent" BorderThickness="0" Foreground="#F1F5F9"
+                                             ItemContainerStyle="{StaticResource PlaylistRowStyle}"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                             MouseDoubleClick="LstP3Jingles_MouseDoubleClick">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="26"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding DisplayIndex}" FontFamily="Consolas" FontSize="8" Foreground="#FBBF24" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="9" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                <Button Content="{Binding QueueBadge}" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FDE68A" Tag="{Binding}" Click="BtnJingleQueue_Click" Margin="0,0,2,0" ToolTip="Adaugă în Urmează (P3)"/>
+                                                <Button Content="⚡" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FBBF24" Tag="{Binding}" Click="BtnJinglePlayRow_Click" Margin="0,0,2,0"/>
+                                                <Button Content="✕" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FDA4AF" Tag="{Binding}" Click="BtnJingleDelRow_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Grid>
+                            </Border>
+                            <Thumb Style="{StaticResource ResizeBarH}" DragDelta="ThumbJingleList_DragDelta"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </ContentControl>
+
+            <!-- MIC / LINE-IN (SHOWS 10 BY DEFAULT, UP TO 25+ WHEN RESIZED) -->
+            <ContentControl x:Name="SlotMic" Margin="0,0,0,4" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Border x:Name="MicPanel" Background="#111627" BorderBrush="#FB7185" BorderThickness="1" CornerRadius="9" Padding="7">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,3">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="🎙️ Microfoane &amp; Line-In / Aux" Foreground="#FECDD3" FontWeight="Bold" FontSize="9" Margin="0,0,8,0"/>
+                                <CheckBox x:Name="ChkShowAllCapture" Content="Arată și dezactivate / deconectate" FontSize="8" Checked="ChkShowAllCapture_Changed" Unchecked="ChkShowAllCapture_Changed"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="⚙️ Sunet Windows" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,0" Foreground="#FDE68A" Click="BtnOpenWinSound_Click" Margin="0,0,3,0"/>
+                                <Button Content="↑" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FB7185" Click="BtnMoveUp_Click" Tag="Mic" ToolTip="Mută mai sus" Margin="1,0"/><Button Content="↓" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FB7185" Click="BtnMoveDown_Click" Tag="Mic" ToolTip="Mută mai jos" Margin="1,0"/><Button Content="⇄" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FB7185" Click="BtnSwapCol_Click" Tag="Mic" ToolTip="Mută pe partea opusă (Stânga/Dreapta)" Margin="1,0"/><Button Content="⧉" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#FB7185" Click="BtnDetach_Click" Tag="Mic" ToolTip="Detașează în fereastră separată" Margin="1,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <ScrollViewer x:Name="MicScroll" Grid.Row="1" Height="270" VerticalScrollBarVisibility="Auto" VerticalAlignment="Stretch">
+                            <StackPanel x:Name="CaptureChannelsPanel"/>
+                        </ScrollViewer>
+                        <Thumb x:Name="ThumbMic" Grid.Row="2" Style="{StaticResource ResizeBarH}" DragDelta="ThumbMic_DragDelta"/>
+                    </Grid>
+                </Border>
+            </ContentControl>
+
+            <!-- PAD-URI -->
+            <ContentControl x:Name="SlotPads" Margin="0,0,0,4" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Border x:Name="PadsPanel" Background="#111627" BorderBrush="#334155" BorderThickness="1" CornerRadius="9" Padding="7">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,3">
+                            <TextBlock Text="📻 Pad-uri Emisie (24) — Click dreapta: audio" Foreground="#E9D5FF" FontWeight="Bold" FontSize="9" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Slider x:Name="SldPadsVol" Minimum="0" Maximum="100" Value="100" Width="68" VerticalAlignment="Center" ValueChanged="SldPadsVol_ValueChanged"/>
+                                <TextBlock x:Name="TxtPadsVol" Text="100%" FontFamily="Consolas" FontSize="8" Foreground="#34D399" Width="26" VerticalAlignment="Center"/>
+                                <ComboBox x:Name="CmbPadsDevice" Width="130" FontSize="8" SelectionChanged="CmbPadsDevice_SelectionChanged" Margin="2,0"/>
+                                <Button Content="⏹ Stop" Style="{StaticResource PillBtn}" Foreground="#FECDD3" FontSize="8" Padding="4,0" Click="BtnStopPads_Click" Margin="0,0,3,0"/>
+                                <Button Content="↑" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#C084FC" Click="BtnMoveUp_Click" Tag="Pads" ToolTip="Mută mai sus" Margin="1,0"/><Button Content="↓" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#C084FC" Click="BtnMoveDown_Click" Tag="Pads" ToolTip="Mută mai jos" Margin="1,0"/><Button Content="⇄" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#C084FC" Click="BtnSwapCol_Click" Tag="Pads" ToolTip="Mută pe partea opusă (Stânga/Dreapta)" Margin="1,0"/><Button Content="⧉" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#C084FC" Click="BtnDetach_Click" Tag="Pads" ToolTip="Detașează în fereastră separată" Margin="1,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <UniformGrid x:Name="PadsGrid" Columns="6" Rows="4"/>
+                    </StackPanel>
+                </Border>
+            </ContentControl>
+
+            <!-- PLAYLIST -->
+            <ContentControl x:Name="SlotPlaylist" Margin="0,0,0,4" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                <Border x:Name="PlaylistPanel" Background="#111627" BorderBrush="#334155" BorderThickness="1" CornerRadius="9" Padding="7">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,3">
+                            <WrapPanel Orientation="Horizontal">
+                                <Button x:Name="TabAll" Content="Toate (0)" Style="{StaticResource PillBtn}" Foreground="#22D3EE" Margin="0,0,2,2" Click="TabAll_Click"/>
+                                <Button x:Name="TabFav" Content="★ Fav (0)" Style="{StaticResource PillBtn}" Foreground="#FBBF24" Margin="0,0,2,2" Click="TabFav_Click"/>
+                                <Button x:Name="TabQueue" Content="⏭ Urmează (0)" Style="{StaticResource PillBtn}" Foreground="#FCD34D" Margin="0,0,2,2" Click="TabQueue_Click"/>
+                                <Button x:Name="TabHistory" Content="Istoric (0)" Style="{StaticResource PillBtn}" Foreground="#CBD5E1" Margin="0,0,2,2" Click="TabHistory_Click"/>
+                                <Button x:Name="TabJingles" Content="Jingles (0)" Style="{StaticResource PillBtn}" Foreground="#94A3B8" Margin="0,0,2,2" Click="TabJingles_Click"/>
+                            </WrapPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <ComboBox x:Name="CmbSort" Width="110" FontSize="8" SelectionChanged="CmbSort_SelectionChanged" Margin="0,0,2,0">
+                                    <ComboBoxItem Content="Sort: Adăugare" Tag="added"/>
+                                    <ComboBoxItem Content="Sort: Nume A → Z" Tag="name_asc"/>
+                                    <ComboBoxItem Content="Sort: Nume Z → A" Tag="name_desc"/>
+                                    <ComboBoxItem Content="Sort: BPM Cresc." Tag="bpm_asc"/>
+                                    <ComboBoxItem Content="Sort: BPM Desc." Tag="bpm_desc"/>
+                                </ComboBox>
+                                <Button Content="🗑️" Style="{StaticResource PillBtn}" Foreground="#FDA4AF" FontSize="8" Padding="4,0" Click="BtnClearPlaylist_Click" Margin="0,0,3,0"/>
+                                <Button Content="↑" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#34D399" Click="BtnMoveUp_Click" Tag="Playlist" ToolTip="Mută mai sus" Margin="1,0"/><Button Content="↓" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#34D399" Click="BtnMoveDown_Click" Tag="Playlist" ToolTip="Mută mai jos" Margin="1,0"/><Button Content="⇄" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#34D399" Click="BtnSwapCol_Click" Tag="Playlist" ToolTip="Mută pe partea opusă (Stânga/Dreapta)" Margin="1,0"/><Button Content="⧉" Style="{StaticResource PillBtn}" Padding="3,0" FontSize="8" Foreground="#34D399" Click="BtnDetach_Click" Tag="Playlist" ToolTip="Detașează în fereastră separată" Margin="1,0,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <WrapPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,3" VerticalAlignment="Center">
+                            <Button Content="+Fișiere" Style="{StaticResource PillBtn}" Foreground="#67E8F9" Click="BtnAddFiles_Click" Margin="0,0,2,2"/>
+                            <Button Content="+Dosar" Style="{StaticResource PillBtn}" Foreground="#E9D5FF" Click="BtnAddFolder_Click" Margin="0,0,2,2"/>
+                            <Button Content="+Listă" Style="{StaticResource PillBtn}" Foreground="#FDE68A" Click="BtnImportPlaylist_Click" Margin="0,0,2,2"/>
+                            <Button Content="💾 Salvează" Style="{StaticResource PillBtn}" Foreground="#34D399" Click="BtnSavePlaylist_Click" Margin="0,0,5,2"/>
+
+                            <Border Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="5" Padding="4,1" Margin="0,0,5,2">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="🔊 Listă:" Foreground="#6EE7B7" FontSize="8" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,2,0"/>
+                                    <Slider x:Name="SldPlaylistVol" Minimum="0" Maximum="100" Value="100" Width="56" VerticalAlignment="Center" ValueChanged="SldPlaylistVol_ValueChanged"/>
+                                    <TextBlock x:Name="TxtPlaylistVol" Text="100%" FontFamily="Consolas" FontSize="8" Foreground="#6EE7B7" Width="26" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="CmbPlaylistDevice" Width="120" FontSize="8" SelectionChanged="CmbPlaylistDevice_SelectionChanged"/>
+                                    <Button Content="⏹🎧" Style="{StaticResource PillBtn}" FontSize="8" Padding="3,1" Margin="2,0,0,0" Click="BtnStopCue_Click"/>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                <TextBox x:Name="TxtSearch" Width="145" ToolTip="Caută piesă..." TextChanged="TxtSearch_TextChanged"/>
+                                <Button x:Name="BtnSearchClear" Content="✕" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,1" Visibility="Collapsed" Click="BtnSearchClear_Click" Margin="2,0,0,0"/>
+                            </StackPanel>
+
+                            <Border Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="5" Padding="4,1" Margin="4,0,0,2">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="🖼️ Fundal" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,1" Foreground="#C084FC" Click="BtnPlaylistBg_Click" MouseRightButtonUp="BtnPlaylistBg_RightClick" ToolTip="Click stânga: alege poză / GIF pentru tab-ul activ | Click dreapta: resetare la logo implicit" Margin="0,0,2,0"/>
+                                    <Button x:Name="BtnPlaylistBgFit" Content="⤢ Umple" Style="{StaticResource PillBtn}" FontSize="8" Padding="4,1" Foreground="#67E8F9" Click="BtnPlaylistBgFit_Click" ToolTip="Schimbă modul de încadrare: Umple tot chenarul (UniformToFill) / Poză întreagă (Uniform)" Margin="0,0,3,0"/>
+                                    <Slider x:Name="SldPlaylistBgOp" Minimum="0" Maximum="100" Value="18" Width="46" VerticalAlignment="Center" ValueChanged="SldPlaylistBgOp_ValueChanged" ToolTip="Transparență fundal playlist"/>
+                                    <TextBlock x:Name="TxtPlaylistBgOp" Text="18%" FontFamily="Consolas" FontSize="8" Foreground="#CBD5E1" Width="25" TextAlignment="Right" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+
+                        <Border x:Name="PlaylistBoxWrap" Grid.Row="2" Height="320" Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
+                            <Grid>
+                                <ctrl:PlaylistBackgroundControl x:Name="PlaylistBgImage" StretchMode="UniformToFill" BgOpacity="0.18"/>
+                                <ListBox x:Name="LstPlaylist" Background="Transparent" BorderThickness="0" Foreground="#F1F5F9"
+                                         ItemContainerStyle="{StaticResource PlaylistRowStyle}"
+                                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         MouseDoubleClick="LstPlaylist_MouseDoubleClick">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="20"/>
+                                                    <ColumnDefinition Width="26"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="34"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Button Grid.Column="0" Content="{Binding FavIcon}" Background="Transparent" BorderThickness="0"
+                                                        Foreground="#FBBF24" FontSize="11" Cursor="Hand" Tag="{Binding}" Click="BtnRowFav_Click"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayIndex}" FontFamily="Consolas" FontSize="9" Foreground="#64748B" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="10" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="3" Text="{Binding BpmText}" FontFamily="Consolas" FontSize="8" Foreground="#67E8F9" VerticalAlignment="Center" Margin="4,0"/>
+                                                <TextBlock Grid.Column="4" Text="{Binding Extension}" FontFamily="Consolas" FontSize="8" Foreground="#94A3B8" VerticalAlignment="Center" Margin="2,0"/>
+                                                <StackPanel Grid.Column="5" Orientation="Horizontal">
+                                                    <Button Content="{Binding CueIcon}" Style="{StaticResource PillBtn}" Padding="3,1" FontSize="8" Foreground="#FCD34D" Tag="{Binding}" Click="BtnRowCue_Click" Margin="0,0,2,0"/>
+                                                    <Button Content="{Binding QueueBadge}" Style="{StaticResource PillBtn}" Padding="3,1" FontSize="8" Foreground="#FDE68A" Tag="{Binding}" Click="BtnRowQueue_Click" Margin="0,0,2,0"/>
+                                                    <Button Content="P1" Style="{StaticResource PillBtn}" Padding="4,1" FontSize="8" Foreground="#22D3EE" Tag="{Binding}" Click="BtnRowP1_Click" Margin="0,0,2,0"/>
+                                                    <Button Content="P2" Style="{StaticResource PillBtn}" Padding="4,1" FontSize="8" Foreground="#FB923C" Tag="{Binding}" Click="BtnRowP2_Click" Margin="0,0,2,0"/>
+                                                    <Button Content="✕" Style="{StaticResource PillBtn}" Padding="3,1" FontSize="8" Foreground="#FDA4AF" Tag="{Binding}" Click="BtnRowDel_Click"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                            </Grid>
+                        </Border>
+                        <Thumb x:Name="ThumbPlaylist" Grid.Row="3" Style="{StaticResource ResizeBarH}" DragDelta="ThumbPlaylist_DragDelta"/>
+                    </Grid>
+                </Border>
+            </ContentControl>
+        </Grid>
+
+        <!-- ABOUT OVERLAY MODAL -->
+        <Grid x:Name="AboutOverlay" Background="#CC020617" Visibility="Collapsed" Panel.ZIndex="100">
+            <Border Background="#111627" BorderBrush="#22D3EE" BorderThickness="1.5" CornerRadius="14"
+                    Width="430" Padding="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel HorizontalAlignment="Center">
+                    <Border Width="170" Height="170" CornerRadius="16" BorderBrush="#FBBF24" BorderThickness="2" ClipToBounds="True" Margin="0,0,0,12">
+                        <Image Source="pack://application:,,,/Assets/logo.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Border>
+                    <TextBlock Text="DJ GOP Ovidiu Studio Profesional" Foreground="#67E8F9" FontSize="17" FontWeight="ExtraBold" TextAlignment="Center"/>
+                    <TextBlock Text="Consolă Profesională de Mixare și Redare Audio (Nativ Windows)" Foreground="#94A3B8" FontSize="10" TextAlignment="Center" Margin="0,2,0,14"/>
+                    <Border Background="#020617" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="8" Padding="12,10" Width="370" Margin="0,0,0,12">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="Realizată de:" Foreground="#94A3B8" FontSize="11"/>
+                                <TextBlock Text="DJ GOP Ovidiu Studio Profesional" Foreground="#F1F5F9" FontWeight="Bold" FontSize="11" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="Telefon &amp; WhatsApp:" Foreground="#94A3B8" FontSize="11"/>
+                                <TextBlock Text="+40 766 517 650" Foreground="#34D399" FontFamily="Consolas" FontWeight="Bold" FontSize="12" HorizontalAlignment="Right"/>
+                            </Grid>
+                            <Grid>
+                                <TextBlock Text="Dezvoltare:" Foreground="#94A3B8" FontSize="11"/>
+                                <TextBlock Text="Creată și dezvoltată în decembrie 2026" Foreground="#FDE68A" FontWeight="Bold" FontSize="10" HorizontalAlignment="Right"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Content="📋 Copiază +40 766 517 650" Style="{StaticResource PillBtn}" Foreground="#34D399" Padding="10,5" Click="BtnCopyPhone_Click" Margin="0,0,6,0"/>
+                        <Button Content="💬 WhatsApp" Style="{StaticResource PillBtn}" Foreground="#67E8F9" Padding="10,5" Click="BtnOpenWhatsApp_Click" Margin="0,0,6,0"/>
+                        <Button Content="✕ Închide" Style="{StaticResource PillBtn}" Foreground="#FDA4AF" BorderBrush="#FB7185" Padding="12,5" Click="BtnCloseAbout_Click"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
