@@ -1,0 +1,31 @@
+name: Build Native Windows EXE (C# .NET 8)
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Publish Single-File Windows EXE
+        run: dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
+
+      - name: Upload Windows EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DJ_GOP_Ovidiu_Studio_Nativ_Windows_v4.2_EXE
+          path: publish/DJ_GOP_Ovidiu_Studio_Profesional.exe
+          if-no-files-found: error
